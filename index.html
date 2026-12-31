@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#090d18">
+  <title>INFINITY COMPUTER &amp; GAME | PS4 HEN Host</title>
+  <link rel="manifest" href="manifest.webmanifest">
+  <style>
+    :root{color-scheme:dark;--bg:#090d18;--panel:#121a2b;--line:#273650;--cyan:#20d7e8;--muted:#a7b5cc}
+    *{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at top,#172947 0,#090d18 55%);color:#f3f7ff;font:16px/1.5 system-ui,Segoe UI,Arial,sans-serif;min-height:100vh}
+    header{text-align:center;padding:38px 18px 24px}header .brand{font-weight:900;letter-spacing:2px;font-size:clamp(24px,5vw,42px);color:var(--cyan);text-shadow:0 0 24px #20d7e855}
+    header p{color:var(--muted);margin:8px 0 0}.wrap{max-width:980px;margin:auto;padding:0 16px 42px}
+    .notice{border:1px solid #4b6b88;background:#14243a;border-radius:14px;padding:14px 16px;color:#d9e8f7;margin-bottom:18px}
+    .panel{background:#111a2b;border:1px solid var(--line);border-radius:18px;padding:20px;margin:14px 0;box-shadow:0 12px 34px #0005}
+    h2{font-size:18px;margin:0 0 14px}.fw{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:10px}
+    button,.tile{border:1px solid #344967;background:#19263b;color:#f5f8ff;border-radius:12px;padding:13px 12px;font-weight:700;cursor:pointer}
+    button:hover,.tile:hover{border-color:var(--cyan);background:#203550}button.active{background:#07566a;border-color:var(--cyan);color:white}
+    .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:11px}.tile{display:block;text-align:left;text-decoration:none;min-height:78px}
+    .tile small{display:block;color:var(--muted);font-weight:400;margin-top:5px}.muted{color:var(--muted);font-size:14px}
+    #status{color:#8de9f2;font-weight:650}.foot{text-align:center;color:#8190a8;font-size:12px;padding:18px}
+  </style>
+</head>
+<body>
+<header>
+  <div class="brand">INFINITY COMPUTER &amp; GAME</div>
+  <p>PS4 HEN HOST · OFFLINE CACHE EDITION</p>
+</header>
+<main class="wrap">
+  <div class="notice"><b>Info:</b> Halaman ini adalah kerangka host/cache offline. File exploit dan payload HEN tidak disertakan. Gunakan hanya payload yang sesuai dan berasal dari sumber tepercaya untuk firmware konsol Anda.</div>
+  <section class="panel">
+    <h2>1. Pilih firmware PS4</h2>
+    <div class="fw" id="firmwares"></div>
+    <p class="muted">Firmware terpilih: <b id="chosen">5.05</b></p>
+  </section>
+  <section class="panel">
+    <h2>2. Menu payload lokal</h2>
+    <div class="grid" id="payloadMenu"></div>
+    <p class="muted">Letakkan file payload milik Anda di folder <code>payloads/</code>, lalu sesuaikan nama file pada <code>payloads.json</code>. Tombol akan membuka file lokal yang disediakan.</p>
+  </section>
+  <section class="panel">
+    <h2>Status cache</h2>
+    <p id="status">Memeriksa dukungan cache…</p>
+    <p class="muted">Buka host sekali saat online agar aset halaman tersimpan. Setelah cache selesai, halaman utama dapat dibuka kembali tanpa internet dari browser PS4.</p>
+  </section>
+  <div class="foot">INFINITY COMPUTER &amp; GAME · PS4 HEN Host · Tidak berafiliasi dengan Sony</div>
+</main>
+<script>
+const versions=["5.05","6.72","7.02","7.50","7.55","8.00","8.01","9.00","9.03","9.04","9.50","9.60","10.00","10.01","11.00","11.02","11.50","11.52","12.00","12.02","12.50","12.52","13.00","13.02","14.00","14.02"];
+let selected="5.05";
+const fwBox=document.querySelector("#firmwares");
+versions.forEach(v=>{const b=document.createElement("button");b.textContent=v;b.className=v===selected?"active":"";b.onclick=()=>{selected=v;document.querySelector("#chosen").textContent=v;[...fwBox.children].forEach(x=>x.classList.toggle("active",x===b));};fwBox.append(b);});
+const defaults=[
+ ["HEN","payloads/hen.bin","Aktifkan HEN (payload lokal)"],
+ ["GoldHEN","payloads/goldhen.bin","GoldHEN (payload lokal)"],
+ ["mira","payloads/mira.bin","Mira (payload lokal)"],
+ ["FTP","payloads/ftp.bin","FTP server (payload lokal)"],
+ ["Dump / Backup","payloads/dumper.bin","Dumper (payload lokal)"],
+ ["Linux","payloads/linux.bin","Linux loader (payload lokal)"]
+];
+fetch("payloads.json").then(r=>r.ok?r.json():defaults).catch(()=>defaults).then(items=>{
+ const menu=document.querySelector("#payloadMenu");
+ items.forEach(item=>{
+   const a=document.createElement("a");a.className="tile";a.href=item.file;
+   a.innerHTML=`${item.name}<small>${item.description||"Payload lokal"}</small>`;
+   a.addEventListener("click",e=>{e.preventDefault();fetch(item.file,{method:"HEAD"}).then(r=>{if(!r.ok)throw 0;location.href=item.file}).catch(()=>alert("File belum tersedia: "+item.file+"\nTambahkan payload yang sesuai ke folder payloads/."));});
+   menu.append(a);
+ });
+});
+if("serviceWorker" in navigator){
+ navigator.serviceWorker.register("./sw.js").then(()=>document.querySelector("#status").textContent="Service worker aktif. Halaman akan disimpan ke cache setelah aset berhasil dimuat.")
+ .catch(()=>document.querySelector("#status").textContent="Service worker gagal aktif. Periksa hosting HTTPS/GitHub Pages.");
+}else document.querySelector("#status").textContent="Browser ini tidak mendukung service worker.";
+</script>
+</body></html>
