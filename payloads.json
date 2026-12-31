@@ -1,0 +1,8 @@
+[
+  {"name":"HEN","file":"payloads/hen.bin","description":"HEN payload lokal"},
+  {"name":"GoldHEN","file":"payloads/goldhen.bin","description":"GoldHEN payload lokal"},
+  {"name":"Mira","file":"payloads/mira.bin","description":"Mira payload lokal"},
+  {"name":"FTP","file":"payloads/ftp.bin","description":"FTP server payload lokal"},
+  {"name":"Dump / Backup","file":"payloads/dumper.bin","description":"Dumper payload lokal"},
+  {"name":"Linux","file":"payloads/linux.bin","description":"Linux loader lokal"}
+]
