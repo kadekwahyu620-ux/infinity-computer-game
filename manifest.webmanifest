@@ -1,0 +1,9 @@
+{
+  "name": "INFINITY COMPUTER & GAME - PS4 HEN Host",
+  "short_name": "INFINITY PS4",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#090d18",
+  "theme_color": "#090d18",
+  "description": "Offline-cache PS4 HEN host menu"
+}
